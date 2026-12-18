@@ -1,0 +1,32 @@
+﻿{
+  "configurations": [
+    {
+      "name": "x64-Debug",
+      "generator": "Ninja",
+      "configurationType": "Debug",
+      "inheritEnvironments": [ "msvc_x64_x64" ],
+      "buildRoot": "${projectDir}\\out\\build\\${name}",
+      "installRoot": "${projectDir}\\out\\install\\${name}",
+      "cmakeCommandArgs": "",
+      "buildCommandArgs": "",
+      "ctestCommandArgs": "",
+      "variables": [
+        {
+          "name": "CMAKE_MSVC_RUNTIME_LIBRARY",
+          "value": "MultiThreadedDebugDLL",
+          "type": "STRING"
+        },
+        {
+          "name": "BUILD_EXTENSIONS",
+          "value": "core_functions;json;parquet;icu;inet",
+          "type": "STRING"
+        },
+        {
+          "name": "STATICALLY_LINK_EXTENSIONS",
+          "value": "core_functions;json;parquet;icu;inet",
+          "type": "STRING"
+        }
+      ]
+    }
+  ]
+}

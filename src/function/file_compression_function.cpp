@@ -101,12 +101,13 @@ void ScanCodecFunctions(ClientContext &context, F &&callback) {
 	                       : CatalogTransaction::GetSystemTransaction(DatabaseInstance::GetDatabase(context));
 	auto &schema =
 	    Catalog::GetSystemCatalog(context).GetSchema(transaction, Identifier(FileCompressionFunction::SCHEMA));
-	schema.Scan(transaction, CatalogType::SCALAR_FUNCTION_ENTRY, [&](CatalogEntry &entry) {
+	auto *cb = &callback;
+	schema.Scan(transaction, CatalogType::SCALAR_FUNCTION_ENTRY, [cb](CatalogEntry &entry) {
 		if (entry.type != CatalogType::SCALAR_FUNCTION_ENTRY) {
 			return;
 		}
 		for (auto &function : entry.Cast<ScalarFunctionCatalogEntry>().functions.functions) {
-			callback(function);
+			(*cb)(function);
 		}
 	});
 }
@@ -121,7 +122,7 @@ shared_ptr<const ScalarFunction> FindCodecFunction(ClientContext &context, const
                                                    const vector<LogicalType> &arguments, bool compress = false) {
 	auto lower_codec = StringUtil::Lower(codec);
 	shared_ptr<const ScalarFunction> result;
-	ScanCodecFunctions(context, [&](const auto &function) {
+	ScanCodecFunctions(context, [&](const shared_ptr<const ScalarFunction> &function) {
 		if (!result && TakesArguments(*function, arguments) && GetCodecName(*function) == lower_codec &&
 		    IsCompressFunction(*function) == compress) {
 			result = function;
